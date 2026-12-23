@@ -16,6 +16,7 @@ import { StoreFooter } from "@/components/layout/StoreFooter";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { GarmentPreview } from "@/components/ui/GarmentPreview";
 import { useApp } from "@/components/providers/AppProvider";
+import { formatINR } from "@/lib/commerce";
 import type { OrderStatus } from "@/lib/types";
 
 const STATUS_STYLE: Record<OrderStatus, string> = {
@@ -131,11 +132,12 @@ export default function AccountPage() {
                       </span>
                     </div>
                     <div className="text-right">
-                      <p className="font-display font-bold text-lg">
-                        ${order.totalAmount.toFixed(2)}
+                      <p className="font-mono font-bold text-lg">
+                        {formatINR(order.totalAmount)}
                       </p>
                       <p className="text-[11px] text-neutral-500">
-                        {new Date(order.createdAt).toLocaleDateString()}
+                        {order.paymentMethod ? order.paymentMethod.toUpperCase() : "UPI"} ·{" "}
+                        {new Date(order.createdAt).toLocaleDateString("en-IN")}
                       </p>
                     </div>
                   </div>
@@ -198,8 +200,8 @@ export default function AccountPage() {
                             {item.color.name} · {item.size} · Qty{" "}
                             {item.quantity}
                           </p>
-                          <p className="font-bold">
-                            ${(item.unitPrice * item.quantity).toFixed(2)}
+                          <p className="font-mono font-bold">
+                            {formatINR(item.unitPrice * item.quantity)}
                           </p>
                         </div>
                       </div>
@@ -244,8 +246,8 @@ export default function AccountPage() {
                   <div className="mt-4">
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="font-semibold text-base">{design.name}</h3>
-                      <span className="font-bold text-sm">
-                        ${design.unitPrice}
+                      <span className="font-mono font-bold text-sm">
+                        {formatINR(design.unitPrice)}
                       </span>
                     </div>
                     <p className="text-xs text-neutral-500 mt-0.5">

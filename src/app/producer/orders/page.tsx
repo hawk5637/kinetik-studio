@@ -5,6 +5,7 @@ import { Eye, Printer, Sparkles } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { PrintTicketModal } from "@/components/producer/PrintTicketModal";
 import { GarmentPreview } from "@/components/ui/GarmentPreview";
+import { formatINR } from "@/lib/commerce";
 import type { Order, OrderStatus } from "@/lib/types";
 
 const STATUS_FILTERS: (OrderStatus | "all")[] = [
@@ -156,8 +157,8 @@ export default function ProducerOrdersPage() {
                         {order.status}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-right font-bold">
-                      ${order.totalAmount.toFixed(2)}
+                    <td className="px-5 py-4 text-right font-mono font-bold">
+                      {formatINR(order.totalAmount)}
                     </td>
                     <td className="px-5 py-4 text-right">
                       <button

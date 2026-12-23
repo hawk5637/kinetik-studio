@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { GarmentPreview } from "@/components/ui/GarmentPreview";
 import { GARMENT_LABELS } from "@/lib/garment-mockups";
+import { formatINR } from "@/lib/commerce";
 import { useApp } from "@/components/providers/AppProvider";
 import type { Order, OrderStatus, RawAsset } from "@/lib/types";
 
@@ -214,8 +215,8 @@ export function PrintTicketModal({
                         {item.color.name} · Size {item.size} · Qty{" "}
                         {item.quantity}
                       </p>
-                      <p className="font-bold">
-                        ${(item.unitPrice * item.quantity).toFixed(2)}
+                      <p className="font-mono font-bold">
+                        {formatINR(item.unitPrice * item.quantity)}
                       </p>
                     </div>
                   </div>

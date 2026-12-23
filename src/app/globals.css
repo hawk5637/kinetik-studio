@@ -8,6 +8,7 @@
     --font-syne: "Syne", "Plus Jakarta Sans", system-ui, sans-serif;
     --font-plus-jakarta: "Plus Jakarta Sans", system-ui, sans-serif;
     --font-inter: "Inter", system-ui, sans-serif;
+    --font-jetbrains: "JetBrains Mono", ui-monospace, monospace;
   }
 
   .dark {

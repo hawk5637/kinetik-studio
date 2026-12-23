@@ -24,9 +24,9 @@ export interface Product {
   subtitle: string;
   type: GarmentType;
   basePrice: number;
+  customBasePrice?: number;
   colors: ColorOption[];
   sizes: ProductSize[];
-  /** Key format: `${colorName}:${size}` or aggregate fallback */
   stock: Record<string, number>;
   isCustomizable: boolean;
   badge?: string;
@@ -40,12 +40,10 @@ export interface RawAsset {
   name: string;
   side: "front" | "back";
   type: "upload" | "sticker" | "text";
-  /** Data URL or downloadable URL without the garment background */
   url?: string;
   mimeType?: string;
   widthPx: number;
   heightPx: number;
-  /** Physical print coordinates in inches/cm relative to the print zone */
   position: {
     left: number;
     top: number;
@@ -53,7 +51,6 @@ export interface RawAsset {
     scaleY: number;
     angle: number;
   };
-  /** Text specification when type === "text" */
   textSpec?: {
     text: string;
     fontFamily: string;
@@ -80,6 +77,7 @@ export interface CustomDesign {
   rawAssets: RawAsset[];
   hasFrontPrint: boolean;
   hasBackPrint: boolean;
+  hasSleevePrint?: boolean;
   unitPrice: number;
   notes?: string;
   createdAt: string;
@@ -91,6 +89,8 @@ export type OrderStatus =
   | "Quality Check"
   | "Packaged"
   | "Shipped";
+
+export type PaymentMethod = "upi" | "card" | "netbanking" | "cod";
 
 export interface OrderItem {
   id: string;
@@ -113,6 +113,14 @@ export interface Order {
   customerName: string;
   customerEmail: string;
   shippingAddress: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+  paymentMethod?: PaymentMethod;
+  upiId?: string;
+  shippingFee?: number;
+  codFee?: number;
+  gstAmount?: number;
   items: OrderItem[];
   totalAmount: number;
   status: OrderStatus;

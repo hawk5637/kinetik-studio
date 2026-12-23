@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Minus, Plus, PlusCircle, X } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { GarmentPreview } from "@/components/ui/GarmentPreview";
+import { formatINR } from "@/lib/commerce";
 import type { GarmentType, Product, ProductSize } from "@/lib/types";
 
 export default function ProducerInventoryPage() {
@@ -98,7 +99,7 @@ export default function ProducerInventoryPage() {
                       {product.title}
                     </h2>
                     <p className="text-xs text-neutral-500">
-                      ${product.basePrice} · {product.type.toUpperCase()} ·{" "}
+                      <span className="font-mono font-semibold">{formatINR(product.basePrice)}</span> · {product.type.toUpperCase()} ·{" "}
                       {product.isCustomizable
                         ? "Customizable Blank"
                         : "Ready-Made Only"}
@@ -216,7 +217,7 @@ export default function ProducerInventoryPage() {
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-semibold">Base Price ($)</label>
+                <label className="text-xs font-semibold">Base Price (₹ INR)</label>
                 <input
                   type="number"
                   min={5}

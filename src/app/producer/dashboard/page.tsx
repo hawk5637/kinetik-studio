@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { PrintTicketModal } from "@/components/producer/PrintTicketModal";
+import { formatINR } from "@/lib/commerce";
 import type { Order } from "@/lib/types";
 
 export default function ProducerDashboardPage() {
@@ -77,7 +78,7 @@ export default function ProducerDashboardPage() {
         {[
           {
             label: "Total Revenue",
-            value: `$${metrics.totalRevenue.toFixed(0)}`,
+            value: formatINR(metrics.totalRevenue),
             sub: `${orders.length} total orders`,
             icon: DollarSign,
             highlight: true,
@@ -165,8 +166,8 @@ export default function ProducerDashboardPage() {
                   <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#CCFF00]/30 text-[#111111] dark:text-[#CCFF00]">
                     {order.status}
                   </span>
-                  <span className="font-bold text-sm w-16 text-right">
-                    ${order.totalAmount.toFixed(0)}
+                  <span className="font-mono font-bold text-sm text-right">
+                    {formatINR(order.totalAmount)}
                   </span>
                 </div>
               </div>

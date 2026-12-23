@@ -32,7 +32,7 @@ const config: Config = {
       fontFamily: {
         display: ["var(--font-syne)", "var(--font-plus-jakarta)", "sans-serif"],
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
-        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        mono: ["var(--font-jetbrains)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       borderRadius: {
         "2xl": "1.25rem",

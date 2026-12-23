@@ -9,12 +9,14 @@ import React, {
   useState,
 } from "react";
 import { createSeedSnapshot } from "@/lib/seed";
+import { calculateIndianTotals } from "@/lib/commerce";
 import type {
   CartItem,
   ColorOption,
   CustomDesign,
   Order,
   OrderStatus,
+  PaymentMethod,
   Product,
   ProductSize,
   User,
@@ -74,6 +76,11 @@ interface AppContextValue {
     customerName: string;
     customerEmail: string;
     shippingAddress: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+    paymentMethod?: PaymentMethod;
+    upiId?: string;
     notes?: string;
   }) => Promise<Order>;
 
@@ -81,7 +88,7 @@ interface AppContextValue {
   notify: (message: string, tone?: "default" | "accent" | "error") => void;
 }
 
-const STORAGE_KEY = "kinetik_state_v1";
+const STORAGE_KEY = "kinetik_state_v2_inr";
 const THEME_KEY = "kinetik_theme_v1";
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -411,18 +418,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       customerName,
       customerEmail,
       shippingAddress,
+      city,
+      state,
+      pincode,
+      paymentMethod = "upi",
+      upiId,
       notes,
     }: {
       customerName: string;
       customerEmail: string;
       shippingAddress: string;
+      city?: string;
+      state?: string;
+      pincode?: string;
+      paymentMethod?: PaymentMethod;
+      upiId?: string;
       notes?: string;
     }): Promise<Order> => {
       const hasCustom = cart.some((item) => item.isCustom);
-      const totalAmount = cart.reduce(
+      const subtotal = cart.reduce(
         (sum, item) => sum + item.unitPrice * item.quantity,
         0
       );
+      const totals = calculateIndianTotals(subtotal, { state, paymentMethod });
       const seq = 1044 + orders.length;
       const now = new Date().toISOString();
       const newOrder: Order = {
@@ -432,6 +450,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         customerName,
         customerEmail,
         shippingAddress,
+        city,
+        state,
+        pincode,
+        paymentMethod,
+        upiId,
+        shippingFee: totals.shipping,
+        codFee: totals.codFee,
+        gstAmount: totals.gstTotal,
         notes,
         orderType: hasCustom ? "Custom Print" : "Standard Stock",
         status: "Pending",
@@ -448,7 +474,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           customDesignId: item.customDesign?.id,
           customDesign: item.customDesign,
         })),
-        totalAmount,
+        totalAmount: totals.grandTotal,
         createdAt: now,
         updatedAt: now,
       };

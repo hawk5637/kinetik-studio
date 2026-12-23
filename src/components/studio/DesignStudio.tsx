@@ -32,6 +32,7 @@ import {
 } from "@/lib/garment-mockups";
 import { STICKER_LIBRARY } from "@/lib/stickers";
 import { useApp } from "@/components/providers/AppProvider";
+import { formatINR } from "@/lib/commerce";
 import type {
   ColorOption,
   CustomDesign,
@@ -52,11 +53,11 @@ interface LayerEntry {
 const STUDIO_GARMENTS: GarmentType[] = ["tshirt", "hoodie", "longsleeve", "tote"];
 
 const GARMENT_BASE_PRICES: Record<GarmentType, number> = {
-  tshirt: 42,
-  hoodie: 88,
-  longsleeve: 54,
-  tote: 28,
-  cap: 32,
+  tshirt: 899,
+  hoodie: 2099,
+  longsleeve: 1099,
+  tote: 399,
+  cap: 449,
 };
 
 const STUDIO_COLORS: ColorOption[] = [
@@ -136,6 +137,7 @@ export function DesignStudio() {
   const [selectedUid, setSelectedUid] = useState<string | null>(null);
   const [hasFrontObjects, setHasFrontObjects] = useState(false);
   const [hasBackObjects, setHasBackObjects] = useState(false);
+  const [hasSleevePrint, setHasSleevePrint] = useState(false);
   const [saving, setSaving] = useState(false);
   const [ready, setReady] = useState(false);
 
@@ -605,11 +607,18 @@ export function DesignStudio() {
     }
   };
 
-  // Live Pricing
+  // Live Pricing (INR)
   const basePrice = GARMENT_BASE_PRICES[garmentType];
-  const frontFee = hasFrontObjects ? BRAND_CONFIG.printFees.frontPrint : 0;
-  const backFee = hasBackObjects ? BRAND_CONFIG.printFees.backPrint : 0;
-  const totalUnitPrice = basePrice + frontFee + backFee;
+  const printBundleFee =
+    hasFrontObjects && hasBackObjects
+      ? BRAND_CONFIG.printFees.frontAndBackPrint
+      : hasFrontObjects
+      ? BRAND_CONFIG.printFees.frontPrint
+      : hasBackObjects
+      ? BRAND_CONFIG.printFees.backOnlyPrint
+      : 0;
+  const sleeveFee = hasSleevePrint ? BRAND_CONFIG.printFees.sleevePrint : 0;
+  const totalUnitPrice = basePrice + printBundleFee + sleeveFee;
 
   const handleSaveAndAdd = async () => {
     if (!fcRef.current) return;
@@ -656,10 +665,17 @@ export function DesignStudio() {
       rawAssets,
       hasFrontPrint: frontHas,
       hasBackPrint: backHas,
+      hasSleevePrint,
       unitPrice:
         basePrice +
-        (frontHas ? BRAND_CONFIG.printFees.frontPrint : 0) +
-        (backHas ? BRAND_CONFIG.printFees.backPrint : 0),
+        (frontHas && backHas
+          ? BRAND_CONFIG.printFees.frontAndBackPrint
+          : frontHas
+          ? BRAND_CONFIG.printFees.frontPrint
+          : backHas
+          ? BRAND_CONFIG.printFees.backOnlyPrint
+          : 0) +
+        (hasSleevePrint ? BRAND_CONFIG.printFees.sleevePrint : 0),
       notes: notes.trim() || undefined,
       createdAt: new Date().toISOString(),
     };
@@ -731,15 +747,15 @@ export function DesignStudio() {
             <ShoppingBag className="w-4 h-4" />
             {saving
               ? "Exporting Print Files..."
-              : `Save & Add to Bag · $${totalUnitPrice}`}
+              : `Save & Add to Bag · ${formatINR(totalUnitPrice)}`}
           </button>
         </div>
       </div>
 
-      {/* Main 3-Column Studio Grid */}
+      {/* Main 3-Column Studio Grid (Canvas first on mobile!) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* LEFT: Glassmorphism Tools Toolbar */}
-        <div className="lg:col-span-4 xl:col-span-3 glass-strong rounded-3xl overflow-hidden flex flex-col">
+        <div className="order-2 lg:order-1 lg:col-span-4 xl:col-span-3 glass-strong rounded-3xl overflow-hidden flex flex-col">
           {/* Tool Tabs */}
           <div className="grid grid-cols-5 border-b border-black/10 dark:border-white/10 p-1.5 gap-1">
             {(
@@ -790,8 +806,8 @@ export function DesignStudio() {
                         <p className="text-xs font-bold leading-snug">
                           {GARMENT_LABELS[type]}
                         </p>
-                        <p className="text-[10px] opacity-75 mt-0.5">
-                          Base ${GARMENT_BASE_PRICES[type]}
+                        <p className="text-[10px] font-mono opacity-75 mt-0.5">
+                          Base {formatINR(GARMENT_BASE_PRICES[type])}
                         </p>
                       </button>
                     ))}
@@ -1168,7 +1184,7 @@ export function DesignStudio() {
         </div>
 
         {/* CENTER: Interactive Fabric.js Canvas Workspace */}
-        <div className="lg:col-span-5 xl:col-span-6 flex flex-col items-center">
+        <div className="order-1 lg:order-2 lg:col-span-5 xl:col-span-6 flex flex-col items-center">
           <div className="w-full rounded-3xl bg-[#ECEEF1] dark:bg-[#121212] border border-black/10 dark:border-white/10 p-4 sm:p-6 flex flex-col items-center justify-center relative overflow-hidden">
             {/* Subtle Studio Grid */}
             <div
@@ -1232,35 +1248,54 @@ export function DesignStudio() {
         </div>
 
         {/* RIGHT: Live Price Calculator & Production Notes */}
-        <div className="lg:col-span-3 space-y-4">
-          <div className="rounded-3xl bg-white dark:bg-[#141414] border border-black/8 dark:border-white/10 p-5 space-y-4">
-            <h3 className="font-display font-bold text-lg">Print Spec & Price</h3>
+        <div className="order-3 lg:col-span-3 space-y-4">
+          <div className="rounded-3xl bg-white dark:bg-[#141414] border border-black/10 dark:border-white/10 p-5 space-y-4">
+            <h3 className="font-display font-bold text-lg">Print Spec &amp; Price</h3>
 
             <div className="space-y-2.5 text-sm">
               <div className="flex justify-between">
                 <span className="text-neutral-500">
                   {GARMENT_LABELS[garmentType]} ({size})
                 </span>
-                <span className="font-semibold">${basePrice.toFixed(2)}</span>
+                <span className="font-mono font-semibold">{formatINR(basePrice)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-500">Front Print Layer</span>
-                <span className="font-semibold">
-                  {hasFrontObjects ? `+$${frontFee.toFixed(2)}` : "$0.00"}
+                <span className="text-neutral-500">
+                  {hasFrontObjects && hasBackObjects
+                    ? "Front + Back Bundle"
+                    : hasFrontObjects
+                    ? "Front Print"
+                    : hasBackObjects
+                    ? "Back Print"
+                    : "Print Add-on"}
+                </span>
+                <span className="font-mono font-semibold">
+                  {printBundleFee > 0 ? `+${formatINR(printBundleFee)}` : "₹0"}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-neutral-500">Back Print Layer</span>
-                <span className="font-semibold">
-                  {hasBackObjects ? `+$${backFee.toFixed(2)}` : "$0.00"}
+
+              <label className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F8F9FA] dark:bg-[#1D1D1D] cursor-pointer text-xs">
+                <span className="flex items-center gap-2 font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={hasSleevePrint}
+                    onChange={(e) => setHasSleevePrint(e.target.checked)}
+                    className="accent-[#CCFF00] w-4 h-4"
+                  />
+                  Sleeve Print Add-on
                 </span>
-              </div>
+                <span className="font-mono font-bold">+{formatINR(100)}</span>
+              </label>
+
               <div className="pt-3 border-t border-black/10 dark:border-white/10 flex justify-between items-baseline">
                 <span className="font-bold">Unit Total</span>
-                <span className="font-display font-extrabold text-2xl">
-                  ${totalUnitPrice.toFixed(2)}
+                <span className="font-mono font-extrabold text-2xl">
+                  {formatINR(totalUnitPrice)}
                 </span>
               </div>
+              <p className="text-[10px] text-neutral-500 text-right">
+                Inclusive of 12% GST · Free shipping &gt; ₹999
+              </p>
             </div>
 
             <div className="space-y-1.5">
