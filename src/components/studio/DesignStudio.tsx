@@ -1184,7 +1184,7 @@ export function DesignStudio() {
         </div>
 
         {/* CENTER: Interactive Fabric.js Canvas Workspace */}
-        <div className="order-1 lg:order-2 lg:col-span-5 xl:col-span-6 flex flex-col items-center">
+        <div className="order-1 lg:order-2 lg:col-span-5 xl:col-span-6 lg:sticky lg:top-24 flex flex-col items-center">
           <div className="w-full rounded-3xl bg-[#ECEEF1] dark:bg-[#121212] border border-black/10 dark:border-white/10 p-4 sm:p-6 flex flex-col items-center justify-center relative overflow-hidden">
             {/* Subtle Studio Grid */}
             <div
